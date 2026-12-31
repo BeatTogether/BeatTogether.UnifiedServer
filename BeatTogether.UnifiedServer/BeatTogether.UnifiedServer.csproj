@@ -40,4 +40,24 @@
   </ItemGroup>
 
 
+  <!-- Ignorance ships an unconditional x64 Linux library. Select the target
+       architecture before publish copies files or bundles a single-file app. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-arm64'">
+    <ArmEnet>$(MSBuildProjectDirectory)/runtimes/linux-arm64/native/libenet.so</ArmEnet>
+  </PropertyGroup>
+
+  <Target Name="CopyArmEnet" AfterTargets="Build" Condition="'$(ArmEnet)' != ''">
+    <Copy SourceFiles="$(ArmEnet)" DestinationFolder="$(TargetDir)" />
+  </Target>
+
+  <Target Name="SelectLinuxEnet" AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(RuntimeIdentifier)' == 'linux-arm64' Or '$(RuntimeIdentifier)' == 'linux-x64'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+          Condition="'%(ResolvedFileToPublish.RelativePath)' == 'enet.dll' Or
+                     ('$(ArmEnet)' != '' And '%(ResolvedFileToPublish.RelativePath)' == 'libenet.so')" />
+      <ResolvedFileToPublish Include="$(ArmEnet)" Condition="'$(ArmEnet)' != ''"
+                             RelativePath="libenet.so" CopyToPublishDirectory="Always" />
+    </ItemGroup>
+  </Target>
 </Project>
