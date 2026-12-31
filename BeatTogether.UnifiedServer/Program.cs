@@ -21,7 +21,9 @@ namespace BeatTogether.UnifiedServer
            Host.CreateDefaultBuilder(args).ConfigureAPIServices().UseStatusServer().UseDedicatedServerInstancing().UseMasterServerApi();
 
         public static IHostBuilder ConfigureAPIServices(this IHostBuilder hostBuilder) =>
-            hostBuilder.ConfigureServices(services => services.AddControllers()
+            hostBuilder.ConfigureServices(services => services
+                .AddSingleton<BeatTogether.Status.Api.Controllers.Services.IServerAvailability, LocalServerAvailability>()
+                .AddControllers()
                 .AddApplicationPart(typeof(StatusCompatibilityController).Assembly)
                 .AddApplicationPart(Assembly.GetAssembly(typeof(QuickplayController))!)
                 .AddApplicationPart(Assembly.GetAssembly(typeof(StatusController))!)
