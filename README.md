@@ -3,6 +3,24 @@ A multiplayer private server for the modding community. Supports crossplay betwe
 UnifiedServer supports cross-version play between Beat Saber **1.40.8 and 1.47.0**.
 Only these two releases are currently supported, even if the translator recognizes other versions.
 
+## Linux release builds
+
+Clone with submodules or run `git submodule update --init --recursive` to use the pinned commits.
+Use the .NET 10 SDK. Only UnifiedServer targets .NET 10. Its referenced server libraries still target .NET 6.
+Publish the host project with an explicit target runtime. For example, on Linux ARM64 run
+
+```sh
+dotnet publish BeatTogether.UnifiedServer/BeatTogether.UnifiedServer.csproj -c Release -r linux-arm64 --self-contained true -o out
+python3 tests/smoke.py out arm64
+```
+
+For x86-64 use `linux-x64` and `x64`. Run the smoke test on the target architecture.
+The x64 ENet library comes from the dedicated submodule. The ARM64 library comes
+from the previous local UnifiedServer Linux ARM64 publish (SHA-256
+`b28bc97117cbe92121711794de58d38d907efbb73c2e7f48c2a1206000128ddc`).
+When updating ENet, check both builds. The workflow produces separate Linux archives
+and a multi-platform Docker image.
+
 ## Note
 If you are looking to just play BeatTogether you can download it for your respective platform at the links below. This repository is for contribution to the server that runs the matchmaking services.
 

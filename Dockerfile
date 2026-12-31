@@ -1,21 +1,16 @@
-# Stage 1: Build the .NET application
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /app
-
-# Copy everything from the host machine into the container
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG TARGETARCH
+WORKDIR /src
 COPY . .
+RUN case "$TARGETARCH" in \
+      amd64) rid=linux-x64 ;; \
+      arm64) rid=linux-arm64 ;; \
+      *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac && \
+    dotnet publish BeatTogether.UnifiedServer/BeatTogether.UnifiedServer.csproj \
+      -c Release -r "$rid" --self-contained true -o /tmp/out
 
-RUN dotnet clean BeatTogether.UnifiedServer.sln -c Release
-
-# Build for linux x64 for now (no multiarch support yet)
-RUN dotnet publish BeatTogether.UnifiedServer/BeatTogether.UnifiedServer.csproj -c Release --self-contained true -r linux-x64 -o /tmp/out
-
-# Stage 2: Create a new runtime container
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS runtime
-
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
 WORKDIR /app
-
-# Copy the published output from the build stage
 COPY --from=build /tmp/out /app
-
 ENTRYPOINT ["/app/BeatTogether.UnifiedServer"]
