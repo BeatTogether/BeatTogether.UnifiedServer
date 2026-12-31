@@ -1,6 +1,7 @@
 # BeatTogether.UnifiedServer
 A multiplayer private server for the modding community. Supports crossplay between PC and Quest.
-This server works for game versions 1.37.0 and upwards
+UnifiedServer supports cross-version play between Beat Saber **1.40.8 and 1.47.0**.
+Only these two releases are currently supported, even if the translator recognizes other versions.
 
 ## Note
 If you are looking to just play BeatTogether you can download it for your respective platform at the links below. This repository is for contribution to the server that runs the matchmaking services.
@@ -24,10 +25,14 @@ Make sure the following ports are accessible by the game
 | 30000-30500   | udp      | dedicated endpoints   |
 
 ### Setting up the config
-This example config works for hosting your own local server instance.
+Keep the supported versions in **one matchmaking range** so they can share lobbies.
+`Status.MinimumAppVersion` sets the minimum shown to clients. The range endpoints
+set the matchmaking boundaries. DedicatedServer checks the exact game version and
+compatibility ID when a player connects, so an unsupported version inside the range
+can still reach matchmaking before being rejected.
 
 `appsettings.json`
-```
+```jsonc
 {
   "Urls": "http://0.0.0.0:8989", //ip that gamelift listens on, and that the status api uses
   "Serilog": {
@@ -42,7 +47,7 @@ This example config works for hosting your own local server instance.
     }
   },
   "Status": { //Status api configuration
-    "MinimumAppVersion": "1.37.0",             // Minumum game version to join
+    "MinimumAppVersion": "1.40.8",             // Minimum game version to join
     "ServerDisplayName": "BeatTogether server",// The name of your server
     "ServerDescription": "",                   // The description of your server
     "ServerImageUrl": "",                      // The icon displayed for your server
@@ -102,10 +107,17 @@ This example config works for hosting your own local server instance.
     ]
   },
   "ServerConfiguration": {
+    // One cross-version lobby pool for 1.40.8 and 1.47.0.
+    "VersionRanges": [
+      {
+        "MinVersion": "1.40.8",
+        "MaxVersion": "1.47.0"
+      }
+    ],
     "HostEndpoint": "127.0.0.1",     // The endpoint that is used to host lobbies
     "AuthenticateClients": true,      // Whether clients should be authenticated
     "BasePort": 30000,               // The ports for individual lobbies start here
-    "MaximumSlots": 10000,            // Max number of lobbies
+    "MaximumSlots": 10000            // Max number of lobbies
   }
 }
 ```
