@@ -22,6 +22,7 @@ namespace BeatTogether.UnifiedServer
 
         public static IHostBuilder ConfigureAPIServices(this IHostBuilder hostBuilder) =>
             hostBuilder.ConfigureServices(services => services.AddControllers()
+                .AddApplicationPart(typeof(StatusCompatibilityController).Assembly)
                 .AddApplicationPart(Assembly.GetAssembly(typeof(QuickplayController))!)
                 .AddApplicationPart(Assembly.GetAssembly(typeof(StatusController))!)
                 .AddApplicationPart(Assembly.GetAssembly(typeof(GetMultiplayerInstanceController))!)
