@@ -1,24 +1,39 @@
-"""Run on the target Linux architecture against a self-contained publish."""
+"""Run on the target platform against a self-contained publish."""
 import ctypes
 import json
 import os
 import pathlib
+import socket
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 root = pathlib.Path(sys.argv[1]).resolve()
-machine = {'x64': 62, 'arm64': 183}[sys.argv[2]]
-for name in ['BeatTogether.UnifiedServer', 'libenet.so']:
-    with (root / name).open('rb') as f:
-        header = f.read(20)
-    assert header[:6] == b'\x7fELF\x02\x01' and int.from_bytes(header[18:20], 'little') == machine, name
-enet = ctypes.CDLL(str(root / 'libenet.so'))
+app = root / 'BeatTogether.UnifiedServer'
+if sys.platform == 'win32':
+    app = root / 'BeatTogether.UnifiedServer.exe'
+    library = root / 'enet.dll'
+    for binary in (app, library):
+        with binary.open('rb') as f:
+            assert f.read(2) == b'MZ'
+            f.seek(0x3c)
+            f.seek(int.from_bytes(f.read(4), 'little'))
+            assert f.read(6) == bytes.fromhex('504500006486'), binary
+else:
+    library = root / 'libenet.so'
+    machine = {'x64': 62, 'arm64': 183}[sys.argv[2]]
+    for binary in (app, library):
+        with binary.open('rb') as f:
+            header = f.read(20)
+        assert header[:6] == bytes.fromhex('7f454c460201') and int.from_bytes(header[18:20], 'little') == machine, binary
+enet = ctypes.CDLL(str(library))
 assert enet.enet_initialize() == 0
 enet.enet_deinitialize()
-url = 'http://127.0.0.1:19889'
-proc = subprocess.Popen([str(root / 'BeatTogether.UnifiedServer'), '--urls', url], cwd=root, env={**os.environ, 'Urls':url})
+with socket.socket() as probe:
+    probe.bind(('127.0.0.1', 0))
+    url = f'http://127.0.0.1:{probe.getsockname()[1]}'
+proc = subprocess.Popen([str(app), '--urls', url], cwd=root, env={**os.environ, 'Urls':url})
 try:
     for _ in range(120):
         if proc.poll() is not None:

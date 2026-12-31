@@ -18,8 +18,30 @@ For x86-64 use `linux-x64` and `x64`. Run the smoke test on the target architect
 The x64 ENet library comes from the dedicated submodule. The ARM64 library comes
 from the previous local UnifiedServer Linux ARM64 publish (SHA-256
 `b28bc97117cbe92121711794de58d38d907efbb73c2e7f48c2a1206000128ddc`).
-When updating ENet, check both builds. The workflow produces separate Linux archives
-and a multi-platform Docker image.
+When updating ENet, check both builds.
+
+## Publishing a release
+
+Before tagging, update `<Version>` in the UnifiedServer project and list the
+supported Beat Saber releases in `supported-versions.json`. This file controls
+Docker aliases only. Keep the server description and matchmaking settings in sync.
+
+1. On GitHub, create a release from the desired commit using a version tag such as
+   `1.2.0` or `v1.2.0`. Use a commit that contains the release workflow.
+2. Enter your release notes, or use **Generate release notes** and edit them.
+   Leave the assets empty. For a preview use a tag such as `1.2.0-rc.1` and mark
+   the release as a prerelease.
+3. Publish the release. GitHub Actions tests the three platforms before attaching
+   `linux-arm64.zip`, `linux-x64.zip`, `win-x64.zip` and `SHA256SUMS.txt`.
+   The downloads appear after the workflow finishes. Existing notes are preserved.
+
+The workflow publishes a multi-architecture Linux image to GHCR. Only a stable
+release marked **Latest** by GitHub at build time updates Docker's `latest` tag
+and the major, minor and game aliases. For example, `bs-1.40.8` and `bs-1.47.0`
+point to the latest stable image built with those versions listed. Removing a
+version leaves its existing tag pointing to the last compatible image. A branch push, a tag push alone, saving a draft
+or editing release notes does not move `latest`. If a job fails, rerun failed jobs
+in Actions. The upload step will not overwrite existing release assets.
 
 ## Note
 If you are looking to just play BeatTogether you can download it for your respective platform at the links below. This repository is for contribution to the server that runs the matchmaking services.
